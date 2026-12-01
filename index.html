@@ -86,6 +86,9 @@
   .nav .links{display:flex;gap:8px;align-items:center}
   .nav a{border:1px solid var(--line);border-radius:8px;text-decoration:none;padding:8px 13px;font-weight:700;color:var(--ink)}
   .nav a:hover{border-color:var(--green);color:var(--green)}
+  .nav .fullscreen{border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:8px 13px;font:inherit;font-weight:700;cursor:pointer}
+  .nav .fullscreen:hover,.nav .fullscreen:focus-visible{border-color:var(--green);color:var(--green)}
+  .nav .fullscreen-status{color:var(--orange);font-size:.75rem}
   .nav .next{background:var(--green);color:#11241b;border-color:var(--green)}
   .nav .next:hover{background:#d2fce6;color:#11241b}
   .slide:target .content{animation:appear .38s ease-out}
@@ -309,5 +312,51 @@ Lets deliver this project efficently. </pre></div></details></div>
   <footer class="nav"><span class="brand">DISCUSSION · 17 / 17</span><div class="links"><a href="#s11">← Back</a><a href="#s1">↺ Start again</a></div></footer>
 </section>
 </main>
+<script>
+  const fullscreenButtons = []
+  const fullscreenStatuses = []
+
+  for (const links of document.querySelectorAll('.nav .links')) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'fullscreen'
+    button.textContent = '⛶ Full screen'
+    button.setAttribute('aria-label', 'Enter full screen presentation mode')
+
+    const status = document.createElement('span')
+    status.className = 'fullscreen-status'
+    status.setAttribute('role', 'status')
+    status.setAttribute('aria-live', 'polite')
+
+    button.addEventListener('click', async () => {
+      status.textContent = ''
+      try {
+        if (!document.fullscreenEnabled) {
+          throw new Error('Full screen is blocked in this preview. Open the presentation in a browser tab and try again.')
+        }
+        if (document.fullscreenElement) {
+          await document.exitFullscreen()
+        } else {
+          await document.documentElement.requestFullscreen()
+        }
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'Could not change full screen mode.'
+      }
+    })
+
+    links.append(button, status)
+    fullscreenButtons.push(button)
+    fullscreenStatuses.push(status)
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    const isFullscreen = Boolean(document.fullscreenElement)
+    for (const button of fullscreenButtons) {
+      button.textContent = isFullscreen ? '⛶ Exit full screen' : '⛶ Full screen'
+      button.setAttribute('aria-label', isFullscreen ? 'Exit full screen presentation mode' : 'Enter full screen presentation mode')
+    }
+    for (const status of fullscreenStatuses) status.textContent = ''
+  })
+</script>
 </body>
 </html>
